@@ -63,6 +63,16 @@ describe('اختيار الخط العربي عند التصدير', () => {
     expect(objectDump.join('\n')).toContain('Amiri');
   });
 
+  it('يضمّن خط Amiri كاملاً (بلا subset) حتى لا تتفسد الحروف عند العرض', async () => {
+    const bytes = await createOnePagePdf();
+    const { sourceFiles, pages } = makeSetup(bytes);
+
+    const out = await exportMergedPdf(sourceFiles, pages, [makeTextAnnotation('amiri')]);
+    // تضمين Amiri كاملاً يرفع حجم الملف لأكثر من 150 كيلوبايت؛
+    // التضمين الجزئي (subset) يفسد حروفه في fontkit فيظهر النص مكسوراً.
+    expect(out.byteLength).toBeGreaterThan(150_000);
+  });
+
   it('يضمّن خطين مختلفين عند استخدامهما معاً', async () => {
     const bytes = await createOnePagePdf();
     const { sourceFiles, pages } = makeSetup(bytes);

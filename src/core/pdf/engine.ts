@@ -17,10 +17,11 @@ import {
   normalizeRotation,
   visualBoxToPdfPlacement,
 } from './coordinates';
+import { reshapeArabicText, hasArabicCharacters } from './arabicText';
 import { dataUrlToBytes } from './imageUtils';
 import { renderTextAnnotationToPng } from './textRenderer';
-import { hasArabicCharacters, prepareVectorLineForPdf } from './arabicText';
 import {
+  ARABIC_FONTS,
   DEFAULT_ARABIC_FONT,
   loadArabicFontBundle,
   type ArabicFontBundle,
@@ -101,22 +102,24 @@ export async function loadSourcePdf(
 }
 
 /**
- * تقسيم نص منطقي إلى أسطر بناءً على العرض الفعلي لحروف خط TTF المضمّن
+ * تقسيم نص منطقي إلى أسطر بناءً على العرض الفعلي لحروف خط TTF المضمّن.
+ * ملاحظة: نشكّل الحروف يدوياً (صيغ العرض) لأن نسخة fontkit مع pdf-lib لا
+ * تطبّق GSUB العربية، لكننا نُبقي الترتيب المنطقي لأن fontkit.layout يطبّق
+ * BiDi؛ عكس الترتيب يدوياً معه يؤدي لعكس مزدوج فيظهر النص معكوساً.
  */
 function wrapLogicalTextForPdfFont(
   text: string,
   font: import('pdf-lib').PDFFont,
   fontSize: number,
-  maxWidthPt: number,
-  baseDir: 'rtl' | 'ltr'
+  maxWidthPt: number
 ): string[] {
   const lines: string[] = [];
   const paragraphs = text.split(/\r?\n/);
 
   const measureLine = (logical: string): number => {
-    const visual = prepareVectorLineForPdf(logical, baseDir);
+    const shaped = hasArabicCharacters(logical) ? reshapeArabicText(logical) : logical;
     try {
-      return font.widthOfTextAtSize(visual, fontSize);
+      return font.widthOfTextAtSize(shaped, fontSize);
     } catch {
       return logical.length * fontSize * 0.55;
     }
@@ -174,15 +177,12 @@ function drawVectorTextAnnotation(
   const padding = 4;
   const usableWidth = Math.max(12, placement.width - padding * 2);
   const lineHeight = annotation.fontSize * 1.35;
-  const baseDir: 'rtl' | 'ltr' =
-    hasArabicCharacters(annotation.content) || annotation.align === 'right' ? 'rtl' : 'ltr';
 
   const logicalLines = wrapLogicalTextForPdfFont(
     annotation.content,
     font,
     annotation.fontSize,
-    usableWidth,
-    baseDir
+    usableWidth
   );
 
   const textColor = hexToRgbColor(annotation.colorHex);
@@ -195,7 +195,10 @@ function drawVectorTextAnnotation(
     const localY = placement.height - baselineFromTop;
     if (localY < -annotation.fontSize * 0.3) break;
 
-    const visualLine = prepareVectorLineForPdf(logicalLine, baseDir);
+    // تشكيل يدوي بترتيب منطقي؛ fontkit.layout يتولى ترتيب BiDi عند الرسم
+    const visualLine = hasArabicCharacters(logicalLine)
+      ? reshapeArabicText(logicalLine)
+      : logicalLine;
     let lineWidth = 0;
     try {
       lineWidth = font.widthOfTextAtSize(visualLine, annotation.fontSize);
@@ -288,11 +291,12 @@ export async function exportMergedPdf(
           (a) => a.type === 'text' && a.bold && (a.font ?? DEFAULT_ARABIC_FONT) === fontId
         );
 
+        const subset = ARABIC_FONTS[fontId].subset;
         embeddedArabicFonts.set(fontId, {
           regular: needsRegular
-            ? await outputPdf.embedFont(bundle.regular, { subset: true })
+            ? await outputPdf.embedFont(bundle.regular, { subset })
             : null,
-          bold: needsBold ? await outputPdf.embedFont(bundle.bold, { subset: true }) : null,
+          bold: needsBold ? await outputPdf.embedFont(bundle.bold, { subset }) : null,
         });
       }
     } catch {
@@ -434,12 +438,12 @@ export async function exportMergedPdf(
 
       if (watermarkText) {
         try {
-          const baseDir = hasArabicCharacters(watermarkText) ? 'rtl' : 'ltr';
           const font =
             pickArabicFont(DEFAULT_ARABIC_FONT, false) ??
             (await outputPdf.embedFont(StandardFonts.HelveticaBold));
+          // تشكيل يدوي بترتيب منطقي؛ fontkit يطبّق BiDi للخطوط المخصصة
           const visual = hasArabicCharacters(watermarkText)
-            ? prepareVectorLineForPdf(watermarkText, baseDir)
+            ? reshapeArabicText(watermarkText)
             : watermarkText;
           let size = 48;
           const widthAt48 = font.widthOfTextAtSize(visual, size);

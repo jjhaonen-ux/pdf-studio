@@ -5,21 +5,36 @@ export interface ArabicFontBundle {
   bold: Uint8Array;
 }
 
-export const ARABIC_FONTS: Record<ArabicFontId, { label: string; regular: string; bold: string }> = {
+export interface ArabicFontEntry {
+  label: string;
+  regular: string;
+  bold: string;
+  /**
+   * تضمين جزئي (subset) عند true. بعض الخطوط (Amiri وTajawal) يفسدها
+   * subsetting في fontkit فتظهر الحروف مفقودة أو صغيرة عند العرض،
+   * لذلك تُضمَّن كاملة.
+   */
+  subset: boolean;
+}
+
+export const ARABIC_FONTS: Record<ArabicFontId, ArabicFontEntry> = {
   dejavu: {
     label: 'DejaVu (الافتراضي)',
     regular: '/fonts/DejaVuSans.ttf',
     bold: '/fonts/DejaVuSans-Bold.ttf',
+    subset: true,
   },
   tajawal: {
     label: 'Tajawal (حديث)',
     regular: '/fonts/Tajawal-Regular.ttf',
     bold: '/fonts/Tajawal-Bold.ttf',
+    subset: false,
   },
   amiri: {
     label: 'Amiri (نسخ تقليدي)',
     regular: '/fonts/Amiri-Regular.ttf',
     bold: '/fonts/Amiri-Bold.ttf',
+    subset: false,
   },
 };
 
