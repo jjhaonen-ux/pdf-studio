@@ -59,7 +59,10 @@ export function classifyPdfError(err: unknown, fileName?: string): PdfProcessing
     lower.includes('invalid pdf') ||
     lower.includes('xref') ||
     lower.includes('expected') ||
-    lower.includes('trailer')
+    lower.includes('trailer') ||
+    // pdf-lib يرمي TypeError خاماً (مثل Cannot read properties of undefined) عند تلف البنية
+    lower.includes('cannot read properties') ||
+    lower.includes('cannot read property')
   ) {
     return new PdfProcessingError(
       'CORRUPTED_PDF',
