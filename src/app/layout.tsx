@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Arabic } from 'next/font/google';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import './globals.css';
 
 const arabicFont = IBM_Plex_Sans_Arabic({
@@ -31,6 +32,7 @@ export default function RootLayout({
         className={`${arabicFont.className} overflow-x-hidden bg-slate-50 text-slate-900 antialiased`}
       >
         {children}
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

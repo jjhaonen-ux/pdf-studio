@@ -5,7 +5,7 @@
   "description": "تطبيق ويب محلي لدمج وتعديل ملفات PDF داخل المتصفح بخصوصية كاملة — النسخة الأولى MVP",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/generate-sw.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
