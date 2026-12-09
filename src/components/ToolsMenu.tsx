@@ -1,10 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { FileImage, Images, Loader2, Wrench } from 'lucide-react';
+import { FileImage, FileArchive, Images, Loader2, Wrench } from 'lucide-react';
 import { usePdfStore } from '@/store/usePdfStore';
 import { imagesToPdf } from '@/core/pdf/imageConverter';
 import { exportPagesAsPngs } from '@/core/pdf/pageImageExporter';
+import { compressPdfRaster } from '@/core/pdf/compressPdf';
+import { formatBytes } from '@/core/pdf/engine';
 import { triggerBlobDownload, triggerPdfDownload } from '@/core/pdf/engine';
 
 /**
@@ -37,6 +39,29 @@ export function ToolsMenu() {
     } finally {
       setBusy(null);
       if (imageInputRef.current) imageInputRef.current.value = '';
+    }
+  };
+
+  const handleCompress = async () => {
+    setBusy('جارٍ ضغط المستند...');
+    try {
+      const { bytes, originalSizeBytes } = await compressPdfRaster(sourceFiles, pages, (p) =>
+        setBusy(p.stage)
+      );
+      triggerPdfDownload(bytes, `${baseName}-compressed.pdf`);
+      const ratio =
+        originalSizeBytes > 0
+          ? Math.max(0, Math.round((1 - bytes.byteLength / originalSizeBytes) * 100))
+          : 0;
+      setStatusMessage(
+        `تم ضغط المستند: من ${formatBytes(originalSizeBytes)} إلى ${formatBytes(bytes.byteLength)}` +
+          (ratio > 0 ? ` (توفير ${ratio}%).` : '.') +
+          ' ملاحظة: أصبح النص داخل الصفحات صورة غير قابلة للتحديد.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر ضغط المستند.');
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -103,6 +128,19 @@ export function ToolsMenu() {
             >
               <Images className="h-4 w-4 shrink-0" />
               <span>تحويل صور إلى PDF</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              disabled={activeCount === 0}
+              onClick={() => {
+                setOpen(false);
+                void handleCompress();
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-xs font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FileArchive className="h-4 w-4 shrink-0" />
+              <span>ضغط المستند (تصبح الصفحات صوراً)</span>
             </button>
             <button
               type="button"
