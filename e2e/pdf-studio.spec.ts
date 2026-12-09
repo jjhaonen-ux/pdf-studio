@@ -124,7 +124,8 @@ test.describe('محرر PDF المحلي — اختبارات E2E الشاملة
       { name: 'broken.pdf', mimeType: 'application/pdf', buffer: corruptedPdf },
     ]);
 
-    const alert = page.getByRole('alert');
+    // نحدد تنبيه الخطأ نفسه ونستثني مُعلن التوجيه المخفي في Next.js
+    const alert = page.getByRole('alert').filter({ hasText: 'تعذر تحميل' });
     await expect(alert).toBeVisible();
     await expect(alert).toContainText('تعذر تحميل 2 ملفات');
 

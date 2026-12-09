@@ -1,11 +1,11 @@
 # قائمة التحقق للإطلاق التجريبي (MVP v1.0)
 
 ## 1. الاختبارات الآلية
-- [ ] `npm run typecheck` — بدون أي أخطاء TypeScript.
-- [ ] `npm run lint` — بدون تحذيرات أو أخطاء ESLint.
-- [ ] `npm test` — نجاح جميع اختبارات Vitest (التحقق، النطاقات، الإحداثيات، التشكيل العربي، التصدير، التحصين).
-- [ ] `npm run test:e2e` — نجاح اختبارات Playwright على سطح المكتب والهاتف.
-- [ ] `npm run build` — نجاح بناء الإنتاج.
+- [x] `npm run typecheck` — بدون أي أخطاء TypeScript.
+- [x] `npm run lint` — بدون تحذيرات أو أخطاء ESLint.
+- [x] `npm test` — نجاح جميع اختبارات Vitest الـ 27 (التحقق، النطاقات، الإحداثيات، التشكيل العربي، التصدير، التحصين).
+- [x] `npm run test:e2e` — نجاح اختبارات Playwright على سطح المكتب والهاتف (chromium + mobile-chrome على ناتج الإنتاج؛ firefox/webkit تحتاج تثبيت متصفحاتها).
+- [x] `npm run build` — نجاح بناء الإنتاج.
 
 ## 2. اختبار ملفات العيّنة (عبر `npm run generate:samples`)
 - [ ] دمج `01-multi-page.pdf` و`02-pre-rotated.pdf` وإعادة ترتيب الصفحات وتنزيل نتيجة صحيحة.
