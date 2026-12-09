@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import {
+  ChevronDown,
   Download,
+  Files,
   FileText,
   HelpCircle,
   LayoutGrid,
@@ -18,6 +20,7 @@ import { InfoModal } from './InfoModal';
 
 export function Header() {
   const [infoOpen, setInfoOpen] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
   const {
     pages,
@@ -155,21 +158,73 @@ export function Header() {
                 dir="ltr"
                 className="w-32 rounded-lg border border-slate-300 bg-white px-2 py-2 text-left text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:w-44 sm:px-2.5 sm:text-sm"
               />
-              <button
-                type="button"
-                onClick={exportProject}
-                disabled={activeCount === 0 || isExporting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:gap-2 sm:px-3.5 sm:text-sm"
-              >
-                {isExporting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
+              <div className="relative flex items-center">
+                <button
+                  type="button"
+                  onClick={() => exportProject('single')}
+                  disabled={activeCount === 0 || isExporting}
+                  className="inline-flex items-center gap-1.5 rounded-r-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:gap-2 sm:px-3.5 sm:text-sm"
+                >
+                  {isExporting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  <span>
+                    {isExporting ? 'جارٍ التصدير...' : `تصدير (${activeCount})`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExportMenuOpen((v) => !v)}
+                  disabled={activeCount === 0 || isExporting}
+                  title="خيارات التصدير"
+                  aria-label="خيارات التصدير"
+                  aria-expanded={exportMenuOpen}
+                  className="rounded-l-lg border-r border-blue-500 bg-blue-600 px-1.5 py-2 text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+                {exportMenuOpen && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="إغلاق قائمة التصدير"
+                      className="fixed inset-0 z-40 cursor-default"
+                      onClick={() => setExportMenuOpen(false)}
+                    />
+                    <div
+                      role="menu"
+                      className="absolute left-0 top-full z-50 mt-1 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setExportMenuOpen(false);
+                          exportProject('single');
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-xs font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                      >
+                        <Download className="h-4 w-4 shrink-0" />
+                        <span>ملف واحد مدمج ({activeCount} صفحة)</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setExportMenuOpen(false);
+                          exportProject('split');
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-xs font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                      >
+                        <Files className="h-4 w-4 shrink-0" />
+                        <span>تقسيم: كل صفحة ملفاً منفصلاً (ZIP)</span>
+                      </button>
+                    </div>
+                  </>
                 )}
-                <span>
-                  {isExporting ? 'جارٍ التصدير...' : `تصدير (${activeCount})`}
-                </span>
-              </button>
+              </div>
             </div>
           </div>
         </div>

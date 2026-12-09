@@ -7,7 +7,7 @@ import type {
   SourcePdfFile,
   TextExportMode,
 } from '@/types/pdf';
-import { exportMergedPdf } from './engine';
+import { exportMergedPdf, exportSplitPdfs } from './engine';
 
 export interface ExportWorkerRequest {
   id: string;
@@ -16,32 +16,44 @@ export interface ExportWorkerRequest {
   annotations: PageAnnotation[];
   textExportMode: TextExportMode;
   preRenderedTextPngs?: Record<string, Uint8Array>;
+  /** تقسيم كل صفحة نشطة إلى ملف PDF منفصل */
+  splitPages?: boolean;
 }
 
 export type ExportWorkerResponse =
   | { type: 'progress'; id: string; progress: ExportProgressEvent }
-  | { type: 'result'; id: string; bytes: Uint8Array }
+  | { type: 'result'; id: string; bytesList: Uint8Array[] }
   | { type: 'error'; id: string; message: string };
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
 
 ctx.onmessage = async (event: MessageEvent<ExportWorkerRequest>) => {
-  const { id, sourceFiles, pages, annotations, textExportMode, preRenderedTextPngs } =
+  const { id, sourceFiles, pages, annotations, textExportMode, preRenderedTextPngs, splitPages } =
     event.data;
 
   try {
-    const outputBytes = await exportMergedPdf(sourceFiles, pages, annotations, {
-      textExportMode,
-      preRenderedTextPngs,
-      onProgress: (progress) => {
-        const msg: ExportWorkerResponse = { type: 'progress', id, progress };
-        ctx.postMessage(msg);
-      },
-    });
+    const onProgress = (progress: ExportProgressEvent) => {
+      const msg: ExportWorkerResponse = { type: 'progress', id, progress };
+      ctx.postMessage(msg);
+    };
 
-    const msg: ExportWorkerResponse = { type: 'result', id, bytes: outputBytes };
+    const bytesList = splitPages
+      ? await exportSplitPdfs(sourceFiles, pages, annotations, {
+          textExportMode,
+          preRenderedTextPngs,
+          onProgress,
+        })
+      : [
+          await exportMergedPdf(sourceFiles, pages, annotations, {
+            textExportMode,
+            preRenderedTextPngs,
+            onProgress,
+          }),
+        ];
+
+    const msg: ExportWorkerResponse = { type: 'result', id, bytesList };
     // نقل ملكية الذاكرة (Transferable) إلى الخيط الرئيسي دون نسخ مزدوج
-    ctx.postMessage(msg, [outputBytes.buffer]);
+    ctx.postMessage(msg, bytesList.map((b) => b.buffer));
   } catch (err) {
     const msg: ExportWorkerResponse = {
       type: 'error',

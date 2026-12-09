@@ -5,7 +5,7 @@ import type {
   SourcePdfFile,
   TextExportMode,
 } from '@/types/pdf';
-import { exportMergedPdf } from './engine';
+import { exportMergedPdf, exportSplitPdfs } from './engine';
 import { renderTextAnnotationToPng } from './textRenderer';
 import type { ExportWorkerRequest, ExportWorkerResponse } from './pdfExport.worker';
 
@@ -49,9 +49,10 @@ export async function exportPdfInWorker(
   annotations: PageAnnotation[],
   options: {
     textExportMode: TextExportMode;
+    splitPages?: boolean;
     onProgress?: (progress: ExportProgressEvent) => void;
   }
-): Promise<Uint8Array> {
+): Promise<Uint8Array[]> {
   const activePages = pages.filter((p) => !p.deleted);
   const usedFileIds = new Set(activePages.map((p) => p.sourceFileId));
   const usedPageIds = new Set(activePages.map((p) => p.id));
@@ -82,17 +83,25 @@ export async function exportPdfInWorker(
   }
 
   if (!isWebWorkerSupported()) {
-    return exportMergedPdf(minimalSources, activePages, activeAnnotations, {
+    if (options.splitPages) {
+      return exportSplitPdfs(minimalSources, activePages, activeAnnotations, {
+        textExportMode: options.textExportMode,
+        preRenderedTextPngs,
+        onProgress: options.onProgress,
+      });
+    }
+    const single = await exportMergedPdf(minimalSources, activePages, activeAnnotations, {
       textExportMode: options.textExportMode,
       preRenderedTextPngs,
       onProgress: options.onProgress,
     });
+    return [single];
   }
 
   const worker = getOrCreateExportWorker();
   const requestId = crypto.randomUUID();
 
-  return new Promise<Uint8Array>((resolve, reject) => {
+  return new Promise<Uint8Array[]>((resolve, reject) => {
     activeAbortReject = reject;
 
     const cleanup = () => {
@@ -111,7 +120,7 @@ export async function exportPdfInWorker(
         options.onProgress?.(data.progress);
       } else if (data.type === 'result') {
         cleanup();
-        resolve(data.bytes);
+        resolve(data.bytesList);
       } else if (data.type === 'error') {
         cleanup();
         reject(new Error(data.message));
@@ -137,6 +146,7 @@ export async function exportPdfInWorker(
       annotations: activeAnnotations,
       textExportMode: options.textExportMode,
       preRenderedTextPngs,
+      splitPages: options.splitPages,
     };
 
     worker.postMessage(request);

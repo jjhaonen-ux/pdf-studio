@@ -425,6 +425,49 @@ export async function exportMergedPdf(
   return savedBytes;
 }
 
+/**
+ * تقسيم المشروع إلى ملفات PDF منفصلة: ملف واحد لكل صفحة نشطة.
+ * يعيد استخدام نفس مسار الدمج لكل صفحة على حدة فيطبق التدوير والعناصر والتحقق ذاتها.
+ */
+export async function exportSplitPdfs(
+  sourceFiles: Record<string, SourcePdfFile>,
+  pages: ProjectPage[],
+  annotations: PageAnnotation[] = [],
+  options: ExportPdfOptions = {}
+): Promise<Uint8Array[]> {
+  const activePages = pages.filter((p) => !p.deleted);
+  if (activePages.length === 0) {
+    throw new PdfProcessingError('NO_ACTIVE_PAGES', 'لا توجد صفحات نشطة للتصدير.');
+  }
+
+  const outputs: Uint8Array[] = [];
+  for (let i = 0; i < activePages.length; i++) {
+    const pageRef = activePages[i];
+    const pageAnnotations = annotations.filter((a) => a.pageId === pageRef.id);
+    options.onProgress?.({
+      percent: Math.min(95, Math.round((i / activePages.length) * 95)),
+      stage: `جارٍ تجهيز الملف ${i + 1} من ${activePages.length}...`,
+      currentPage: i + 1,
+      totalPages: activePages.length,
+    });
+    const bytes = await exportMergedPdf(sourceFiles, [pageRef], pageAnnotations, {
+      textExportMode: options.textExportMode,
+      fontBundle: options.fontBundle,
+      preRenderedTextPngs: options.preRenderedTextPngs,
+    });
+    outputs.push(bytes);
+  }
+
+  options.onProgress?.({
+    percent: 100,
+    stage: 'اكتمل تجهيز جميع الملفات المنفصلة.',
+    currentPage: activePages.length,
+    totalPages: activePages.length,
+  });
+
+  return outputs;
+}
+
 /** تنزيل الملف الناتج في المتصفح دون إرساله لأي خادم */
 export function triggerPdfDownload(bytes: Uint8Array, filename = 'merged.pdf'): void {
   const safeName = filename.trim() || 'merged';
@@ -434,6 +477,18 @@ export function triggerPdfDownload(bytes: Uint8Array, filename = 'merged.pdf'): 
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = finalName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/** تنزيل Blob بأي نوع (مثل أرشيف ZIP) محلياً دون إرساله لأي خادم */
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);

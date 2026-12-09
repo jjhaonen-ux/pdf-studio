@@ -14,7 +14,7 @@ import type {
   WorkspaceMode,
 } from '@/types/pdf';
 import { FILE_COLOR_TAGS, PDF_LIMITS } from '@/core/pdf/limits';
-import { loadSourcePdf, triggerPdfDownload } from '@/core/pdf/engine';
+import { loadSourcePdf, triggerBlobDownload, triggerPdfDownload } from '@/core/pdf/engine';
 import { parsePageRange } from '@/core/pdf/rangeParser';
 import {
   clearAllThumbnailCaches,
@@ -108,7 +108,8 @@ interface PdfStoreState {
   setOutputFilename: (name: string) => void;
   clearMessages: () => void;
   setError: (msg: string | null) => void;
-  exportProject: () => Promise<void>;
+  /** وضع التصدير: ملف واحد مدمج، أو تقسيم كل صفحة نشطة إلى ملف منفصل داخل ZIP */
+  exportProject: (mode?: 'single' | 'split') => Promise<void>;
   resetProject: () => void;
 }
 
@@ -767,9 +768,11 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
   clearMessages: () => set({ error: null, errorDetails: [], statusMessage: null }),
   setError: (msg: string | null) => set({ error: msg, errorDetails: [] }),
 
-  exportProject: async () => {
+  exportProject: async (mode = 'single') => {
     const state = get();
     if (state.isExporting) return;
+
+    const activeCount = state.pages.filter((p) => !p.deleted).length;
 
     set({
       isExporting: true,
@@ -779,22 +782,42 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
     });
 
     try {
-      const mergedBytes = await exportPdfInWorker(
+      const outputBytesList = await exportPdfInWorker(
         state.sourceFiles,
         state.pages,
         state.annotations,
         {
           textExportMode: state.textExportMode,
+          splitPages: mode === 'split',
           onProgress: (progress) => set({ exportProgress: progress }),
         }
       );
 
-      triggerPdfDownload(mergedBytes, state.outputFilename);
-      set({
-        isExporting: false,
-        exportProgress: null,
-        statusMessage: 'تم إنشاء الملف الناتج في الخلفية وتنزيله بنجاح.',
-      });
+      if (mode === 'split') {
+        // تجميع الملفات المنفصلة في أرشيف ZIP واحد لتنزيله دفعة واحدة
+        const JSZip = (await import('jszip')).default;
+        const zip = new JSZip();
+        const baseName =
+          state.outputFilename.trim().replace(/\.pdf$/i, '') || 'merged-document';
+        outputBytesList.forEach((bytes, idx) => {
+          const pageLabel = String(idx + 1).padStart(3, '0');
+          zip.file(`${baseName}-page-${pageLabel}.pdf`, bytes);
+        });
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        triggerBlobDownload(zipBlob, `${baseName}-pages.zip`);
+        set({
+          isExporting: false,
+          exportProgress: null,
+          statusMessage: `تم تقسيم المستند إلى ${activeCount} ملفات PDF داخل أرشيف ZIP وتنزيله بنجاح.`,
+        });
+      } else {
+        triggerPdfDownload(outputBytesList[0], state.outputFilename);
+        set({
+          isExporting: false,
+          exportProgress: null,
+          statusMessage: 'تم إنشاء الملف الناتج في الخلفية وتنزيله بنجاح.',
+        });
+      }
     } catch (err) {
       if (err instanceof Error && err.message === 'EXPORT_CANCELLED') {
         return;

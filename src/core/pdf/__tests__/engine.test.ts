@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, degrees } from 'pdf-lib';
-import { exportMergedPdf } from '../engine';
+import { exportMergedPdf, exportSplitPdfs } from '../engine';
 import type {
   ExportProgressEvent,
   PageAnnotation,
@@ -125,5 +125,62 @@ describe('exportMergedPdf (Phase 4: Vector Arabic TTF + Progress)', () => {
     expect(exportedBytes.byteLength).toBeGreaterThan(bytes.byteLength);
     expect(progressLog.length).toBeGreaterThan(0);
     expect(progressLog[progressLog.length - 1].percent).toBe(100);
+  });
+});
+
+describe('exportSplitPdfs (تقسيم كل صفحة إلى ملف منفصل)', () => {
+  it('ينتج ملفاً مستقلاً صالحاً لكل صفحة نشطة مع تجاهل المحذوفة', async () => {
+    const bytesA = await createSamplePdf(3);
+
+    const sourceFiles: Record<string, SourcePdfFile> = {
+      a: {
+        id: 'a',
+        name: 'a.pdf',
+        sizeBytes: bytesA.byteLength,
+        pageCount: 3,
+        bytes: bytesA,
+        pageRangeInput: '',
+        colorTag: '#2563eb',
+      },
+    };
+
+    const pages: ProjectPage[] = [
+      { id: 'p1', sourceFileId: 'a', sourcePageIndex: 0, rotation: 0, deleted: false },
+      { id: 'p2', sourceFileId: 'a', sourcePageIndex: 1, rotation: 90, deleted: false },
+      { id: 'p3', sourceFileId: 'a', sourcePageIndex: 2, rotation: 0, deleted: true },
+    ];
+
+    const outputs = await exportSplitPdfs(sourceFiles, pages, []);
+
+    expect(outputs).toHaveLength(2);
+    for (const bytes of outputs) {
+      const doc = await PDFDocument.load(bytes);
+      expect(doc.getPageCount()).toBe(1);
+    }
+    // الصفحة الثانية مدورة 90 درجة
+    const rotated = await PDFDocument.load(outputs[1]);
+    expect(rotated.getPage(0).getRotation().angle).toBe(90);
+  });
+
+  it('يرفض التقسيم عندما لا توجد صفحات نشطة', async () => {
+    const bytesA = await createSamplePdf(1);
+    const sourceFiles: Record<string, SourcePdfFile> = {
+      a: {
+        id: 'a',
+        name: 'a.pdf',
+        sizeBytes: bytesA.byteLength,
+        pageCount: 1,
+        bytes: bytesA,
+        pageRangeInput: '',
+        colorTag: '#2563eb',
+      },
+    };
+    const pages: ProjectPage[] = [
+      { id: 'p1', sourceFileId: 'a', sourcePageIndex: 0, rotation: 0, deleted: true },
+    ];
+
+    await expect(exportSplitPdfs(sourceFiles, pages, [])).rejects.toMatchObject({
+      code: 'NO_ACTIVE_PAGES',
+    });
   });
 });
