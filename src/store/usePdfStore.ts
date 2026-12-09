@@ -25,6 +25,7 @@ import {
 import { clampNormalizedBox } from '@/core/pdf/coordinates';
 import { cancelActiveExport, exportPdfInWorker } from '@/core/pdf/workerClient';
 import { PdfProcessingError } from '@/core/pdf/errors';
+import { clearSavedProject, type AutosavePayload } from '@/core/pdf/autosave';
 
 interface HistorySnapshot {
   pages: ProjectPage[];
@@ -115,6 +116,8 @@ interface PdfStoreState {
   /** وضع التصدير: ملف واحد مدمج، أو تقسيم كل صفحة نشطة إلى ملف منفصل داخل ZIP */
   exportProject: (mode?: 'single' | 'split') => Promise<void>;
   resetProject: () => void;
+  /** استعادة مشروع محفوظ تلقائياً من IndexedDB */
+  restoreProject: (payload: AutosavePayload) => void;
 }
 
 function cloneSnapshot(pages: ProjectPage[], annotations: PageAnnotation[]): HistorySnapshot {
@@ -840,9 +843,37 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
     }
   },
 
+  restoreProject: (payload) => {
+    cancelActiveExport();
+    clearAllThumbnailCaches();
+    set({
+      sourceFiles: payload.sourceFiles,
+      fileOrder: payload.fileOrder,
+      pages: payload.pages,
+      annotations: payload.annotations,
+      savedSignatures: payload.savedSignatures ?? [],
+      outputFilename: payload.outputFilename || 'merged-document.pdf',
+      exportDecorations: payload.exportDecorations ?? { addPageNumbers: false, watermarkText: '' },
+      mode: 'organize',
+      activeEditorPageId: null,
+      selectedAnnotationId: null,
+      zoom: PDF_LIMITS.DEFAULT_ZOOM,
+      exportProgress: null,
+      isExporting: false,
+      error: null,
+      errorDetails: [],
+      statusMessage: 'تمت استعادة مشروعك المحفوظ تلقائياً.',
+      past: [],
+      future: [],
+      cacheVersion: Date.now(),
+    });
+  },
+
   resetProject: () => {
     cancelActiveExport();
     clearAllThumbnailCaches();
+    // مسح النسخة المحفوظة تلقائياً أيضاً حتى لا تظهر لافتة الاستعادة بعد مسح متعمد
+    void clearSavedProject();
     set({
       sourceFiles: {},
       fileOrder: [],

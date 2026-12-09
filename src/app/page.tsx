@@ -8,6 +8,7 @@ import { FileListPanel } from '@/components/FileListPanel';
 import { PageGrid } from '@/components/PageGrid';
 import { PageEditorView } from '@/components/editor/PageEditorView';
 import { PerformanceBar } from '@/components/PerformanceBar';
+import { AutosaveManager } from '@/components/AutosaveManager';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { usePdfStore } from '@/store/usePdfStore';
 
@@ -72,6 +73,7 @@ function StudioWorkspace() {
       <Header />
 
       <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-5">
+        <AutosaveManager />
         {error && (
           <div
             role="alert"
@@ -122,7 +124,7 @@ function StudioWorkspace() {
         )}
 
         {!hasFiles ? (
-          <div className="mx-auto max-w-2xl pt-6 sm:pt-8">
+          <div className="mx-auto max-w-2xl space-y-4 pt-6 sm:pt-8">
             <Dropzone />
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-200 bg-white p-4">
