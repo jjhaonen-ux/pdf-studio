@@ -1,15 +1,32 @@
+import type { ArabicFontId } from '@/types/pdf';
+
 export interface ArabicFontBundle {
   regular: Uint8Array;
   bold: Uint8Array;
 }
 
-const FONT_URLS = {
-  regular: '/fonts/DejaVuSans.ttf',
-  bold: '/fonts/DejaVuSans-Bold.ttf',
-} as const;
+export const ARABIC_FONTS: Record<ArabicFontId, { label: string; regular: string; bold: string }> = {
+  dejavu: {
+    label: 'DejaVu (الافتراضي)',
+    regular: '/fonts/DejaVuSans.ttf',
+    bold: '/fonts/DejaVuSans-Bold.ttf',
+  },
+  tajawal: {
+    label: 'Tajawal (حديث)',
+    regular: '/fonts/Tajawal-Regular.ttf',
+    bold: '/fonts/Tajawal-Bold.ttf',
+  },
+  amiri: {
+    label: 'Amiri (نسخ تقليدي)',
+    regular: '/fonts/Amiri-Regular.ttf',
+    bold: '/fonts/Amiri-Bold.ttf',
+  },
+};
 
-let cachedBundle: ArabicFontBundle | null = null;
-let inflightLoad: Promise<ArabicFontBundle> | null = null;
+export const DEFAULT_ARABIC_FONT: ArabicFontId = 'dejavu';
+
+const cachedBundles = new Map<ArabicFontId, ArabicFontBundle>();
+const inflightLoads = new Map<ArabicFontId, Promise<ArabicFontBundle>>();
 
 async function fetchFontBytes(relativeUrl: string): Promise<Uint8Array> {
   // في بيئة المتصفح أو Web Worker
@@ -36,31 +53,38 @@ async function fetchFontBytes(relativeUrl: string): Promise<Uint8Array> {
 }
 
 /**
- * تحميل وتخزين الخطوط العربية المتجهة (DejaVuSans + Bold) مرة واحدة فقط في الذاكرة
+ * تحميل وتخزين الخط العربي المتجه المطلوب (عادي + Bold) مرة واحدة فقط في الذاكرة
  */
-export async function loadArabicFontBundle(): Promise<ArabicFontBundle> {
-  if (cachedBundle) {
-    return cachedBundle;
+export async function loadArabicFontBundle(
+  fontId: ArabicFontId = DEFAULT_ARABIC_FONT
+): Promise<ArabicFontBundle> {
+  const cached = cachedBundles.get(fontId);
+  if (cached) {
+    return cached;
   }
 
-  if (!inflightLoad) {
-    inflightLoad = (async () => {
+  let inflight = inflightLoads.get(fontId);
+  if (!inflight) {
+    const urls = ARABIC_FONTS[fontId];
+    inflight = (async () => {
       const [regular, bold] = await Promise.all([
-        fetchFontBytes(FONT_URLS.regular),
-        fetchFontBytes(FONT_URLS.bold),
+        fetchFontBytes(urls.regular),
+        fetchFontBytes(urls.bold),
       ]);
-      cachedBundle = { regular, bold };
-      return cachedBundle;
+      const bundle = { regular, bold };
+      cachedBundles.set(fontId, bundle);
+      return bundle;
     })().catch((err) => {
-      inflightLoad = null;
+      inflightLoads.delete(fontId);
       throw err;
     });
+    inflightLoads.set(fontId, inflight);
   }
 
-  return inflightLoad;
+  return inflight;
 }
 
 export function clearFontCache(): void {
-  cachedBundle = null;
-  inflightLoad = null;
+  cachedBundles.clear();
+  inflightLoads.clear();
 }

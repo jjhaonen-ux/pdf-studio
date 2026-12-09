@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import type {
+  ArabicFontId,
   ExportDecorations,
   ExportProgressEvent,
   PageAnnotation,
@@ -19,7 +20,11 @@ import {
 import { dataUrlToBytes } from './imageUtils';
 import { renderTextAnnotationToPng } from './textRenderer';
 import { hasArabicCharacters, prepareVectorLineForPdf } from './arabicText';
-import { loadArabicFontBundle, type ArabicFontBundle } from './fontLoader';
+import {
+  DEFAULT_ARABIC_FONT,
+  loadArabicFontBundle,
+  type ArabicFontBundle,
+} from './fontLoader';
 
 export interface ExportPdfOptions {
   textExportMode?: TextExportMode;
@@ -249,8 +254,11 @@ export async function exportMergedPdf(
   outputPdf.registerFontkit(fontkit);
 
   const hasTextAnnotations = annotations.some((a) => a.type === 'text');
-  let arabicRegularFont: import('pdf-lib').PDFFont | null = null;
-  let arabicBoldFont: import('pdf-lib').PDFFont | null = null;
+  // خطوط مضمّنة لكل خط عربي مستخدم في المشروع
+  const embeddedArabicFonts = new Map<
+    ArabicFontId,
+    { regular: import('pdf-lib').PDFFont | null; bold: import('pdf-lib').PDFFont | null }
+  >();
 
   if ((hasTextAnnotations || watermarkText) && textExportMode === 'vector') {
     onProgress?.({
@@ -261,22 +269,42 @@ export async function exportMergedPdf(
     });
 
     try {
-      const bundle = options.fontBundle ?? (await loadArabicFontBundle());
-      const needsRegular =
-        annotations.some((a) => a.type === 'text' && !a.bold) || Boolean(watermarkText);
-      const needsBold = annotations.some((a) => a.type === 'text' && a.bold);
-
-      if (needsRegular) {
-        arabicRegularFont = await outputPdf.embedFont(bundle.regular, { subset: true });
+      const usedFontIds = new Set<ArabicFontId>();
+      for (const a of annotations) {
+        if (a.type === 'text') usedFontIds.add(a.font ?? DEFAULT_ARABIC_FONT);
       }
-      if (needsBold) {
-        arabicBoldFont = await outputPdf.embedFont(bundle.bold, { subset: true });
+      if (watermarkText) usedFontIds.add(DEFAULT_ARABIC_FONT);
+
+      for (const fontId of Array.from(usedFontIds)) {
+        const bundle =
+          fontId === DEFAULT_ARABIC_FONT && options.fontBundle
+            ? options.fontBundle
+            : await loadArabicFontBundle(fontId);
+        const needsRegular =
+          annotations.some(
+            (a) => a.type === 'text' && !a.bold && (a.font ?? DEFAULT_ARABIC_FONT) === fontId
+          ) || (fontId === DEFAULT_ARABIC_FONT && Boolean(watermarkText));
+        const needsBold = annotations.some(
+          (a) => a.type === 'text' && a.bold && (a.font ?? DEFAULT_ARABIC_FONT) === fontId
+        );
+
+        embeddedArabicFonts.set(fontId, {
+          regular: needsRegular
+            ? await outputPdf.embedFont(bundle.regular, { subset: true })
+            : null,
+          bold: needsBold ? await outputPdf.embedFont(bundle.bold, { subset: true }) : null,
+        });
       }
     } catch {
-      arabicRegularFont = null;
-      arabicBoldFont = null;
+      embeddedArabicFonts.clear();
     }
   }
+
+  const pickArabicFont = (fontId: ArabicFontId | undefined, bold: boolean) => {
+    const pair = embeddedArabicFonts.get(fontId ?? DEFAULT_ARABIC_FONT);
+    if (!pair) return null;
+    return (bold ? pair.bold : pair.regular) ?? pair.regular ?? pair.bold;
+  };
 
   const loadedDocsCache = new Map<string, PDFDocument>();
   const embeddedImagesCache = new Map<string, import('pdf-lib').PDFImage>();
@@ -333,9 +361,7 @@ export async function exportMergedPdf(
           }
 
           if (textExportMode === 'vector') {
-            const chosenFont = ann.bold
-              ? (arabicBoldFont ?? arabicRegularFont)
-              : (arabicRegularFont ?? arabicBoldFont);
+            const chosenFont = pickArabicFont(ann.font, ann.bold);
 
             if (chosenFont) {
               try {
@@ -410,8 +436,7 @@ export async function exportMergedPdf(
         try {
           const baseDir = hasArabicCharacters(watermarkText) ? 'rtl' : 'ltr';
           const font =
-            arabicRegularFont ??
-            arabicBoldFont ??
+            pickArabicFont(DEFAULT_ARABIC_FONT, false) ??
             (await outputPdf.embedFont(StandardFonts.HelveticaBold));
           const visual = hasArabicCharacters(watermarkText)
             ? prepareVectorLineForPdf(watermarkText, baseDir)

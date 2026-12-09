@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { usePdfStore } from '@/store/usePdfStore';
 import { TEXT_COLOR_PRESETS } from '@/core/pdf/limits';
-import type { TextAlign } from '@/types/pdf';
+import type { TextAlign, TextAnnotation } from '@/types/pdf';
 
 interface AnnotationInspectorProps {
   pageId: string;
@@ -58,6 +58,28 @@ export function AnnotationInspector({ pageId }: AnnotationInspectorProps) {
                 dir="auto"
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                الخط العربي عند التصدير
+              </label>
+              <select
+                value={selected.font ?? 'dejavu'}
+                onChange={(e) =>
+                  updateAnnotation(
+                    selected.id,
+                    { font: e.target.value as TextAnnotation['font'] },
+                    true
+                  )
+                }
+                aria-label="الخط العربي عند التصدير"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              >
+                <option value="dejavu">DejaVu (الافتراضي)</option>
+                <option value="tajawal">Tajawal (حديث)</option>
+                <option value="amiri">Amiri (نسخ تقليدي)</option>
+              </select>
             </div>
 
             <div>

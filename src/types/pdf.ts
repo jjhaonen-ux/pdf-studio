@@ -4,6 +4,9 @@ export type WorkspaceMode = 'organize' | 'editor';
 
 export type TextAlign = 'right' | 'center' | 'left';
 
+/** الخطوط العربية المتجهة المتاحة لتصدير النصوص */
+export type ArabicFontId = 'dejavu' | 'tajawal' | 'amiri';
+
 /**
  * وضع تصدير النصوص:
  * - vector: تضمين خط TTF عربي متجه قابل للتحديد والبحث عبر @pdf-lib/fontkit (الافتراضي)
@@ -74,6 +77,8 @@ export interface TextAnnotation extends BaseAnnotation {
   align: TextAlign;
   /** خلفية اختيارية مثل #ffffff للكتابة فوق نص قديم أو transparent */
   backgroundColor: string;
+  /** الخط العربي المستخدم عند التصدير المتجه (افتراضي: DejaVu) */
+  font?: ArabicFontId;
 }
 
 export interface ImageAnnotation extends BaseAnnotation {
