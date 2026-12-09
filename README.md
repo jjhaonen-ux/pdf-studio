@@ -1,6 +1,11 @@
 # محرر PDF المحلي — النسخة الأولى MVP (v1.0.0)
 
+![CI](https://github.com/jjhaonen-ux/pdf-studio/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+
 تطبيق ويب مبني بـ **Next.js + TypeScript + Tailwind CSS** لدمج وتعديل ملفات PDF محلياً داخل المتصفح بخصوصية كاملة، دون رفع أي مستند إلى خادم.
+
+![شاشة مساحة العمل](docs/screenshot-workspace.png)
 
 ## ملخص المراحل المكتملة (1 → 5)
 
@@ -42,3 +47,7 @@ npm run test:e2e
 ## النشر السريع (نسخة تجريبية)
 
 اربط المستودع بمنصة **Vercel** (ملف `vercel.json` جاهز) أو شغّل `npm run build && npm start` على أي استضافة Node.js تدعم HTTPS. راجع `LAUNCH_CHECKLIST.md` قبل الإطلاق العام.
+
+## الرخصة
+
+[MIT](LICENSE)
