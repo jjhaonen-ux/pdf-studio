@@ -108,6 +108,7 @@ interface PdfStoreState {
   setOutputFilename: (name: string) => void;
   clearMessages: () => void;
   setError: (msg: string | null) => void;
+  setStatusMessage: (msg: string | null) => void;
   /** وضع التصدير: ملف واحد مدمج، أو تقسيم كل صفحة نشطة إلى ملف منفصل داخل ZIP */
   exportProject: (mode?: 'single' | 'split') => Promise<void>;
   resetProject: () => void;
@@ -767,6 +768,7 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
   setOutputFilename: (name: string) => set({ outputFilename: name }),
   clearMessages: () => set({ error: null, errorDetails: [], statusMessage: null }),
   setError: (msg: string | null) => set({ error: msg, errorDetails: [] }),
+  setStatusMessage: (msg: string | null) => set({ statusMessage: msg, error: null }),
 
   exportProject: async (mode = 'single') => {
     const state = get();

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { usePdfStore } from '@/store/usePdfStore';
 import { InfoModal } from './InfoModal';
+import { ToolsMenu } from './ToolsMenu';
 
 export function Header() {
   const [infoOpen, setInfoOpen] = useState(false);
@@ -149,6 +150,7 @@ export function Header() {
             )}
 
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <ToolsMenu />
               <input
                 type="text"
                 value={outputFilename}
