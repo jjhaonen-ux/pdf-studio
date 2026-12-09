@@ -36,9 +36,12 @@ describe('Phase 5 Hardening: Corrupted, Encrypted & Output Verification', () => 
   });
 
   it('يرفض ملف PDF صالح البنية لكنه لا يحتوي على أي صفحات (0 pages)', async () => {
-    const emptyDoc = await PDFDocument.create();
-    const bytes = await emptyDoc.save();
-    const zeroPageFile = new File([bytes.buffer as ArrayBuffer], 'zero.pdf', {
+    // ملف PDF مصنوع يدوياً ببنية صالحة وشجرة صفحات فارغة
+    // (لا يمكن توليده عبر pdf-lib لأن save() لوثيقة بلا صفحات يعيد التحميل بصفحة واحدة)
+    const zeroPageBytes = new TextEncoder().encode(
+      '%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF'
+    );
+    const zeroPageFile = new File([zeroPageBytes.buffer as ArrayBuffer], 'zero.pdf', {
       type: 'application/pdf',
     });
 
