@@ -74,10 +74,9 @@ async function getPdfJs(): Promise<PdfJsLib> {
 
   if (!pdfjsPromise) {
     pdfjsPromise = import('pdfjs-dist').then((pdfjsLib) => {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        'pdfjs-dist/build/pdf.worker.min.mjs',
-        import.meta.url
-      ).toString();
+      // عامل PDF.js يُنسخ إلى public/ عبر postinstall (scripts/copy-pdf-worker.mjs)
+      // بدل تضمينه في حزمة webpack — يتجنب خطأ Terser مع ملفات .mjs في Next 14
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
       return pdfjsLib;
     });
   }

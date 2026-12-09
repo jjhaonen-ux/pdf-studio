@@ -7,3 +7,6 @@ playwright-report
 .env*
 .DS_Store
 *.tsbuildinfo
+
+# عامل PDF.js يُولّد عبر postinstall
+public/pdf.worker.min.mjs
