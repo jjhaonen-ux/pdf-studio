@@ -72,13 +72,13 @@ export function AutosaveManager() {
   return (
     <div
       role="status"
-      className="mx-auto flex max-w-2xl items-start justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+      className="mx-auto flex max-w-2xl items-start justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950 px-4 py-3 text-sm text-blue-900"
     >
       <div className="flex items-start gap-2">
-        <History className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+        <History className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
         <div>
           <p className="font-semibold">يوجد مشروع محفوظ تلقائياً من الساعة {timeLabel}</p>
-          <p className="mt-0.5 text-xs text-blue-700">
+          <p className="mt-0.5 text-xs text-blue-700 dark:text-blue-300">
             {savedProject.pages.length} صفحة و{savedProject.annotations.length} عنصر — هل تريد
             استعادته؟
           </p>
@@ -99,7 +99,7 @@ export function AutosaveManager() {
                 void clearSavedProject();
                 setSavedProject(null);
               }}
-              className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100"
+              className="rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 transition hover:bg-blue-100 dark:hover:bg-blue-900"
             >
               تجاهل وحذف
             </button>
@@ -110,7 +110,7 @@ export function AutosaveManager() {
         type="button"
         onClick={() => setSavedProject(null)}
         aria-label="إغلاق لافتة الاستعادة"
-        className="rounded p-0.5 text-blue-500 hover:bg-blue-100"
+        className="rounded p-0.5 text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900"
       >
         <X className="h-4 w-4" />
       </button>

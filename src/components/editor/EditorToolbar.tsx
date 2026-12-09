@@ -70,7 +70,7 @@ export function EditorToolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 shadow-sm">
       {/* أدوات الإضافة */}
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -92,9 +92,9 @@ export function EditorToolbar({
         <button
           type="button"
           onClick={() => imageInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700"
         >
-          <ImagePlus className="h-4 w-4 text-blue-600" />
+          <ImagePlus className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           <span>إضافة صورة</span>
         </button>
 
@@ -102,9 +102,9 @@ export function EditorToolbar({
           <button
             type="button"
             onClick={onOpenSignatureModal}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700"
           >
-            <PenTool className="h-4 w-4 text-blue-600" />
+            <PenTool className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <span>إضافة توقيع</span>
           </button>
 
@@ -113,22 +113,22 @@ export function EditorToolbar({
               type="button"
               onClick={() => setShowSavedSigs((s) => !s)}
               title="التوقيعات المحفوظة"
-              className="mr-1 rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-600 hover:bg-slate-100"
+              className="mr-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
             >
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
           )}
 
           {showSavedSigs && savedSignatures.length > 0 && (
-            <div className="absolute right-0 top-10 z-40 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-              <p className="mb-1.5 px-1 text-[11px] font-semibold text-slate-500">
+            <div className="absolute right-0 top-10 z-40 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-lg">
+              <p className="mb-1.5 px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 توقيعاتك المحفوظة في هذه الجلسة
               </p>
               <div className="space-y-1.5">
                 {savedSignatures.map((sig) => (
                   <div
                     key={sig.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-1.5 hover:border-blue-300"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1.5 hover:border-blue-300 dark:hover:border-blue-700"
                   >
                     <button
                       type="button"
@@ -142,7 +142,7 @@ export function EditorToolbar({
                         });
                         setShowSavedSigs(false);
                       }}
-                      className="flex flex-1 items-center justify-center rounded bg-white p-1"
+                      className="flex flex-1 items-center justify-center rounded bg-white dark:bg-slate-800 p-1"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -154,7 +154,7 @@ export function EditorToolbar({
                     <button
                       type="button"
                       onClick={() => removeSavedSignature(sig.id)}
-                      className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="rounded p-1 text-slate-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -169,7 +169,7 @@ export function EditorToolbar({
           type="button"
           onClick={() => rotatePage(activePageId, 90)}
           title="تدوير الصفحة الحالية 90°"
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-900"
         >
           <RotateCw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">تدوير</span>
@@ -178,13 +178,13 @@ export function EditorToolbar({
 
       {/* التكبير والتنقل بين الصفحات */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
           <button
             type="button"
             onClick={() => setZoom(zoom - 0.15)}
             disabled={zoom <= PDF_LIMITS.MIN_ZOOM}
             title="تصغير"
-            className="rounded-md p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
+            className="rounded-md p-1.5 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-35"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
@@ -192,7 +192,7 @@ export function EditorToolbar({
             type="button"
             onClick={() => setZoom(1)}
             title="إعادة التكبير إلى 100%"
-            className="min-w-[52px] rounded-md px-2 py-1 text-xs font-bold text-slate-700 hover:bg-white"
+            className="min-w-[52px] rounded-md px-2 py-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -201,23 +201,23 @@ export function EditorToolbar({
             onClick={() => setZoom(zoom + 0.15)}
             disabled={zoom >= PDF_LIMITS.MAX_ZOOM}
             title="تكبير"
-            className="rounded-md p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
+            className="rounded-md p-1.5 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-35"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
           <button
             type="button"
             onClick={onPrevPage}
             disabled={currentIndex <= 0}
             title="الصفحة السابقة"
-            className="rounded-md p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
+            className="rounded-md p-1.5 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-35"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <span className="px-2 text-xs font-semibold text-slate-700">
+          <span className="px-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
             صفحة {currentIndex + 1} / {totalActivePages}
           </span>
           <button
@@ -225,7 +225,7 @@ export function EditorToolbar({
             onClick={onNextPage}
             disabled={currentIndex >= totalActivePages - 1}
             title="الصفحة التالية"
-            className="rounded-md p-1.5 text-slate-700 hover:bg-white disabled:opacity-35"
+            className="rounded-md p-1.5 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-35"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>

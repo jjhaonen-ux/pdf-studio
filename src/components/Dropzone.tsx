@@ -48,7 +48,7 @@ export function Dropzone({ compact = false }: DropzoneProps) {
       className={`group cursor-pointer rounded-2xl border-2 border-dashed transition-all ${
         isDragging
           ? 'border-blue-500 bg-blue-50/70'
-          : 'border-slate-300 bg-white hover:border-blue-400 hover:bg-slate-50/70'
+          : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-400 hover:bg-slate-50/70 dark:hover:bg-slate-900/70'
       } ${compact ? 'p-4' : 'px-6 py-12 text-center'}`}
     >
       <input
@@ -78,14 +78,14 @@ export function Dropzone({ compact = false }: DropzoneProps) {
         </div>
 
         <div className={compact ? 'text-right' : 'text-center'}>
-          <p className="text-sm font-semibold text-slate-800">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
             {isLoading
               ? 'جارٍ قراءة الملفات والتحقق منها...'
               : compact
                 ? 'أضف ملفات PDF أخرى بالسحب أو النقر'
                 : 'اسحب ملفات PDF وأفلتها هنا، أو انقر للاختيار'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             يدعم اختيار عدة ملفات معاً — الحد الأقصى {maxMb} ميجابايت للملف و{PDF_LIMITS.MAX_TOTAL_PAGES} صفحة للمشروع
           </p>
         </div>

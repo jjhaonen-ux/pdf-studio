@@ -187,13 +187,13 @@ export function AnnotationItem({
       {isSelected && !isEditingText && (
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute -top-9 left-0 flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-1.5 py-1 shadow-md"
+          className="absolute -top-9 left-0 flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1 shadow-md"
         >
           <button
             type="button"
             onClick={onDuplicate}
             title="تكرار العنصر"
-            className="rounded p-1 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded p-1 text-slate-600 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-slate-50"
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
@@ -201,7 +201,7 @@ export function AnnotationItem({
             type="button"
             onClick={onDelete}
             title="حذف العنصر (Delete)"
-            className="rounded p-1 text-red-500 transition hover:bg-red-50 hover:text-red-700"
+            className="rounded p-1 text-red-500 transition hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -281,11 +281,11 @@ export function AnnotationItem({
             <>
               <div
                 onPointerDown={(e) => startResize(e, 'e')}
-                className="absolute -right-1.5 top-1/2 h-4 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border border-blue-600 bg-white"
+                className="absolute -right-1.5 top-1/2 h-4 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border border-blue-600 bg-white dark:bg-slate-800"
               />
               <div
                 onPointerDown={(e) => startResize(e, 'w')}
-                className="absolute -left-1.5 top-1/2 h-4 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border border-blue-600 bg-white"
+                className="absolute -left-1.5 top-1/2 h-4 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border border-blue-600 bg-white dark:bg-slate-800"
               />
             </>
           )}

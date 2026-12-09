@@ -69,7 +69,7 @@ function StudioWorkspace() {
   }, [undo, redo]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       <Header />
 
       <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-5">
@@ -77,14 +77,14 @@ function StudioWorkspace() {
         {error && (
           <div
             role="alert"
-            className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="flex items-start justify-between gap-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-800"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
               <div className="space-y-1">
                 <p className="font-semibold">{error}</p>
                 {errorDetails.length > 0 && (
-                  <ul className="list-disc space-y-0.5 pr-4 text-xs text-red-700">
+                  <ul className="list-disc space-y-0.5 pr-4 text-xs text-red-700 dark:text-red-300">
                     {errorDetails.map((detail, idx) => (
                       <li key={idx}>{detail}</li>
                     ))}
@@ -96,7 +96,7 @@ function StudioWorkspace() {
               type="button"
               onClick={clearMessages}
               aria-label="إغلاق التنبيه"
-              className="rounded p-0.5 text-red-500 hover:bg-red-100"
+              className="rounded p-0.5 text-red-500 hover:bg-red-100 dark:hover:bg-red-900"
             >
               <X className="h-4 w-4" />
             </button>
@@ -106,17 +106,17 @@ function StudioWorkspace() {
         {statusMessage && !error && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 px-4 py-2.5 text-sm text-emerald-800"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>{statusMessage}</span>
             </div>
             <button
               type="button"
               onClick={clearMessages}
               aria-label="إغلاق الرسالة"
-              className="rounded p-0.5 text-emerald-600 hover:bg-emerald-100"
+              className="rounded p-0.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900"
             >
               <X className="h-4 w-4" />
             </button>
@@ -127,21 +127,21 @@ function StudioWorkspace() {
           <div className="mx-auto max-w-2xl space-y-4 pt-6 sm:pt-8">
             <Dropzone />
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-bold text-slate-800">1. رفع ودمج</p>
-                <p className="mt-1 text-xs text-slate-500">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">1. رفع ودمج</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   اسحب عدة ملفات PDF معاً وحدد نطاق صفحات مخصص ورتّبها بحرية.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-bold text-slate-800">2. عربي متجه ومحرر</p>
-                <p className="mt-1 text-xs text-slate-500">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">2. عربي متجه ومحرر</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   تضمين خط عربي TTF متجه مع دعم التشكيل وBiDi والصور والتوقيع.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-bold text-slate-800">3. تحقق وأداء محلي</p>
-                <p className="mt-1 text-xs text-slate-500">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">3. تحقق وأداء محلي</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   تصدير عبر Web Worker وتحقق تلقائي من سلامة الناتج قبل التنزيل.
                 </p>
               </div>

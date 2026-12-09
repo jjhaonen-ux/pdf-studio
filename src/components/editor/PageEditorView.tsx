@@ -149,7 +149,7 @@ export function PageEditorView() {
 
   if (!currentPage || !sourceFile) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-12 text-center text-sm text-slate-500 dark:text-slate-400">
         لا توجد صفحات نشطة للتحرير.
       </div>
     );
@@ -178,10 +178,10 @@ export function PageEditorView() {
 
       {/* شريط اختيار الصفحة السريع على الهواتف والأجهزة اللوحية */}
       {activePages.length > 1 && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm xl:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 shadow-sm xl:hidden">
           <label
             htmlFor="mobile-page-select"
-            className="text-xs font-semibold text-slate-600"
+            className="text-xs font-semibold text-slate-600 dark:text-slate-300"
           >
             الانتقال إلى صفحة:
           </label>
@@ -189,7 +189,7 @@ export function PageEditorView() {
             id="mobile-page-select"
             value={currentPage.id}
             onChange={(e) => setActiveEditorPageId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500"
+            className="rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-blue-500"
           >
             {activePages.map((p, idx) => {
               const annCount = annotations.filter((a) => a.pageId === p.id).length;
@@ -206,8 +206,8 @@ export function PageEditorView() {
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* شريط التنقل السريع بين الصفحات */}
-        <aside className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm xl:col-span-2 xl:block">
-          <p className="mb-2.5 text-xs font-bold text-slate-700">
+        <aside className="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 shadow-sm xl:col-span-2 xl:block">
+          <p className="mb-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
             الصفحات ({activePages.length})
           </p>
           <div className="max-h-[70vh] space-y-1.5 overflow-y-auto pl-1">
@@ -222,8 +222,8 @@ export function PageEditorView() {
                   onClick={() => setActiveEditorPageId(p.id)}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-right text-xs transition ${
                     isCurrent
-                      ? 'border-blue-500 bg-blue-50 font-bold text-blue-800'
-                      : 'border-slate-100 bg-slate-50/70 text-slate-700 hover:border-slate-300'
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950 font-bold text-blue-800'
+                      : 'border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
@@ -249,10 +249,10 @@ export function PageEditorView() {
         <section className="lg:col-span-8 xl:col-span-7">
           <div
             onPointerDown={() => selectAnnotation(null)}
-            className="relative flex min-h-[60vh] items-start justify-center overflow-auto rounded-2xl border border-slate-200 bg-slate-200/70 p-3 shadow-inner sm:min-h-[70vh] sm:p-6"
+            className="relative flex min-h-[60vh] items-start justify-center overflow-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-200/70 p-3 shadow-inner sm:min-h-[70vh] sm:p-6"
           >
             <div
-              className="relative bg-white shadow-xl"
+              className="relative bg-white dark:bg-slate-800 shadow-xl"
               style={{
                 width:
                   stageDims.displayWidthPx > 0
@@ -267,8 +267,8 @@ export function PageEditorView() {
               <canvas ref={canvasRef} className="block" />
 
               {isRendering && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
-                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-slate-900/60 backdrop-blur-[1px]">
+                  <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
                 </div>
               )}
 
@@ -295,7 +295,7 @@ export function PageEditorView() {
             </div>
           </div>
 
-          <p className="mt-2 text-center text-xs text-slate-500">
+          <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
             تلميح: انقر مرتين على أي نص لتحريره مباشرة، واستخدم المقابض لتغيير الحجم، أو الأسهم لتحريك العنصر المحدد بدقة.
           </p>
         </section>
