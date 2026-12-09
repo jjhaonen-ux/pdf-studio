@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import type {
+  ExportDecorations,
   ExportProgressEvent,
   ImageAnnotation,
   PageAnnotation,
@@ -44,6 +45,7 @@ interface PdfStoreState {
 
   /** المرحلة 4: إعدادات التصدير والأداء */
   textExportMode: TextExportMode;
+  exportDecorations: ExportDecorations;
   exportProgress: ExportProgressEvent | null;
   cacheVersion: number;
 
@@ -98,6 +100,7 @@ interface PdfStoreState {
 
   // المرحلة 4: العربية والأداء والذاكرة
   setTextExportMode: (mode: TextExportMode) => void;
+  setExportDecorations: (patch: Partial<ExportDecorations>) => void;
   freeThumbnailMemory: () => void;
   cancelExport: () => void;
 
@@ -164,6 +167,7 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
   zoom: PDF_LIMITS.DEFAULT_ZOOM,
 
   textExportMode: 'vector',
+  exportDecorations: { addPageNumbers: false, watermarkText: '' },
   exportProgress: null,
   cacheVersion: 0,
 
@@ -705,6 +709,9 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
 
   // --- المرحلة 4: العربية والأداء والذاكرة ---
 
+  setExportDecorations: (patch) =>
+    set((state) => ({ exportDecorations: { ...state.exportDecorations, ...patch } })),
+
   setTextExportMode: (textExportMode: TextExportMode) => {
     set({
       textExportMode,
@@ -791,6 +798,7 @@ export const usePdfStore = create<PdfStoreState>((set, get) => ({
         {
           textExportMode: state.textExportMode,
           splitPages: mode === 'split',
+          decorations: state.exportDecorations,
           onProgress: (progress) => set({ exportProgress: progress }),
         }
       );

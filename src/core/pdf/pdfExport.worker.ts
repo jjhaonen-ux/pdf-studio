@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import type {
+  ExportDecorations,
   ExportProgressEvent,
   PageAnnotation,
   ProjectPage,
@@ -18,6 +19,8 @@ export interface ExportWorkerRequest {
   preRenderedTextPngs?: Record<string, Uint8Array>;
   /** تقسيم كل صفحة نشطة إلى ملف PDF منفصل */
   splitPages?: boolean;
+  /** ترقيم الصفحات والعلامة المائية */
+  decorations?: ExportDecorations;
 }
 
 export type ExportWorkerResponse =
@@ -28,8 +31,16 @@ export type ExportWorkerResponse =
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
 
 ctx.onmessage = async (event: MessageEvent<ExportWorkerRequest>) => {
-  const { id, sourceFiles, pages, annotations, textExportMode, preRenderedTextPngs, splitPages } =
-    event.data;
+  const {
+    id,
+    sourceFiles,
+    pages,
+    annotations,
+    textExportMode,
+    preRenderedTextPngs,
+    splitPages,
+    decorations,
+  } = event.data;
 
   try {
     const onProgress = (progress: ExportProgressEvent) => {
@@ -41,12 +52,14 @@ ctx.onmessage = async (event: MessageEvent<ExportWorkerRequest>) => {
       ? await exportSplitPdfs(sourceFiles, pages, annotations, {
           textExportMode,
           preRenderedTextPngs,
+          decorations,
           onProgress,
         })
       : [
           await exportMergedPdf(sourceFiles, pages, annotations, {
             textExportMode,
             preRenderedTextPngs,
+            decorations,
             onProgress,
           }),
         ];

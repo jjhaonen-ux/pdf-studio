@@ -1,4 +1,5 @@
 import type {
+  ExportDecorations,
   ExportProgressEvent,
   PageAnnotation,
   ProjectPage,
@@ -50,6 +51,7 @@ export async function exportPdfInWorker(
   options: {
     textExportMode: TextExportMode;
     splitPages?: boolean;
+    decorations?: ExportDecorations;
     onProgress?: (progress: ExportProgressEvent) => void;
   }
 ): Promise<Uint8Array[]> {
@@ -87,12 +89,14 @@ export async function exportPdfInWorker(
       return exportSplitPdfs(minimalSources, activePages, activeAnnotations, {
         textExportMode: options.textExportMode,
         preRenderedTextPngs,
+        decorations: options.decorations,
         onProgress: options.onProgress,
       });
     }
     const single = await exportMergedPdf(minimalSources, activePages, activeAnnotations, {
       textExportMode: options.textExportMode,
       preRenderedTextPngs,
+      decorations: options.decorations,
       onProgress: options.onProgress,
     });
     return [single];
@@ -147,6 +151,7 @@ export async function exportPdfInWorker(
       textExportMode: options.textExportMode,
       preRenderedTextPngs,
       splitPages: options.splitPages,
+      decorations: options.decorations,
     };
 
     worker.postMessage(request);

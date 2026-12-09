@@ -184,3 +184,75 @@ describe('exportSplitPdfs (تقسيم كل صفحة إلى ملف منفصل)', 
     });
   });
 });
+
+describe('زخارف الإخراج: ترقيم الصفحات والعلامة المائية', () => {
+  it('يرسم رقم الصفحة أسفل المنتصف عند تفعيل الترقيم', async () => {
+    const bytesA = await createSamplePdf(2);
+    const sourceFiles: Record<string, SourcePdfFile> = {
+      a: {
+        id: 'a',
+        name: 'a.pdf',
+        sizeBytes: bytesA.byteLength,
+        pageCount: 2,
+        bytes: bytesA,
+        pageRangeInput: '',
+        colorTag: '#2563eb',
+      },
+    };
+    const pages: ProjectPage[] = [
+      { id: 'p1', sourceFileId: 'a', sourcePageIndex: 0, rotation: 0, deleted: false },
+      { id: 'p2', sourceFileId: 'a', sourcePageIndex: 1, rotation: 0, deleted: false },
+    ];
+
+    const out = await exportMergedPdf(sourceFiles, pages, [], {
+      decorations: { addPageNumbers: true, watermarkText: '' },
+    });
+    const doc = await PDFDocument.load(out);
+    expect(doc.getPageCount()).toBe(2);
+
+    // نفك ضغط تدفقات المحتوى ونتأكد من وجود أرقام الصفحات مرسومة
+    const zlib = await import('node:zlib');
+    const texts: string[] = [];
+    for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+      const raw = obj as unknown as { getContents?: () => Uint8Array };
+      if (typeof raw.getContents === 'function') {
+        try {
+          texts.push(zlib.inflateSync(Buffer.from(raw.getContents())).toString('latin1'));
+        } catch {
+          // ليس تدفقاً مضغوطاً
+        }
+      }
+    }
+    // pdf-lib يرمّز النص كسلاسل hex: الرقم 1 هو <31> والرقم 2 هو <32>
+    const all = texts.join('\n');
+    expect(all).toContain('<31>');
+    expect(all).toContain('<32>');
+  });
+
+  it('يضيف العلامة المائية العربية دون أن يفشل التصدير حتى بدون عناصر نصية', async () => {
+    const bytesA = await createSamplePdf(1);
+    const sourceFiles: Record<string, SourcePdfFile> = {
+      a: {
+        id: 'a',
+        name: 'a.pdf',
+        sizeBytes: bytesA.byteLength,
+        pageCount: 1,
+        bytes: bytesA,
+        pageRangeInput: '',
+        colorTag: '#2563eb',
+      },
+    };
+    const pages: ProjectPage[] = [
+      { id: 'p1', sourceFileId: 'a', sourcePageIndex: 0, rotation: 0, deleted: false },
+    ];
+
+    const out = await exportMergedPdf(sourceFiles, pages, [], {
+      decorations: { addPageNumbers: false, watermarkText: 'سري للغاية' },
+    });
+    const doc = await PDFDocument.load(out);
+    expect(doc.getPageCount()).toBe(1);
+    // الناتج مع العلامة المائية أكبر حجماً من الناتج بدونها (محتوى إضافي مرسوم)
+    const plain = await exportMergedPdf(sourceFiles, pages, []);
+    expect(out.byteLength).toBeGreaterThan(plain.byteLength);
+  });
+});

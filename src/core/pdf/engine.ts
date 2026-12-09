@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import type {
+  ExportDecorations,
   ExportProgressEvent,
   PageAnnotation,
   ProjectPage,
@@ -23,6 +24,8 @@ import { loadArabicFontBundle, type ArabicFontBundle } from './fontLoader';
 export interface ExportPdfOptions {
   textExportMode?: TextExportMode;
   fontBundle?: ArabicFontBundle | null;
+  /** ترقيم الصفحات وعلامة مائية اختيارية */
+  decorations?: ExportDecorations;
   /** خريطة اختيارية لنصوص مُصيَّرة مسبقاً كـ PNG (تُستخدم عند التصدير بوضع raster داخل Worker) */
   preRenderedTextPngs?: Record<string, Uint8Array>;
   onProgress?: (event: ExportProgressEvent) => void;
@@ -226,7 +229,9 @@ export async function exportMergedPdf(
   annotations: PageAnnotation[] = [],
   options: ExportPdfOptions = {}
 ): Promise<Uint8Array> {
-  const { textExportMode = 'vector', preRenderedTextPngs, onProgress } = options;
+  const { textExportMode = 'vector', preRenderedTextPngs, onProgress, decorations } = options;
+  const watermarkText = decorations?.watermarkText.trim() ?? '';
+  const addPageNumbers = decorations?.addPageNumbers ?? false;
 
   const activePages = pages.filter((p) => !p.deleted);
   if (activePages.length === 0) {
@@ -247,7 +252,7 @@ export async function exportMergedPdf(
   let arabicRegularFont: import('pdf-lib').PDFFont | null = null;
   let arabicBoldFont: import('pdf-lib').PDFFont | null = null;
 
-  if (hasTextAnnotations && textExportMode === 'vector') {
+  if ((hasTextAnnotations || watermarkText) && textExportMode === 'vector') {
     onProgress?.({
       percent: 12,
       stage: 'جارٍ تضمين الخط العربي المتجه...',
@@ -257,7 +262,8 @@ export async function exportMergedPdf(
 
     try {
       const bundle = options.fontBundle ?? (await loadArabicFontBundle());
-      const needsRegular = annotations.some((a) => a.type === 'text' && !a.bold);
+      const needsRegular =
+        annotations.some((a) => a.type === 'text' && !a.bold) || Boolean(watermarkText);
       const needsBold = annotations.some((a) => a.type === 'text' && a.bold);
 
       if (needsRegular) {
@@ -393,6 +399,61 @@ export async function exportMergedPdf(
       }
     }
 
+    // زخارف الإخراج: علامة مائية قطرية ثم ترقيم الصفحات
+    if (watermarkText || addPageNumbers) {
+      const mediaBox = copiedPage.getMediaBox();
+      const isLandscapeRotation = totalRotation === 90 || totalRotation === 270;
+      const visibleWidth = isLandscapeRotation ? mediaBox.height : mediaBox.width;
+      const visibleHeight = isLandscapeRotation ? mediaBox.width : mediaBox.height;
+
+      if (watermarkText) {
+        try {
+          const baseDir = hasArabicCharacters(watermarkText) ? 'rtl' : 'ltr';
+          const font =
+            arabicRegularFont ??
+            arabicBoldFont ??
+            (await outputPdf.embedFont(StandardFonts.HelveticaBold));
+          const visual = hasArabicCharacters(watermarkText)
+            ? prepareVectorLineForPdf(watermarkText, baseDir)
+            : watermarkText;
+          let size = 48;
+          const widthAt48 = font.widthOfTextAtSize(visual, size);
+          if (widthAt48 > visibleWidth * 0.8) {
+            size = Math.max(12, (size * (visibleWidth * 0.8)) / widthAt48);
+          }
+          const textWidth = font.widthOfTextAtSize(visual, size);
+          copiedPage.drawText(visual, {
+            x: mediaBox.x + (mediaBox.width - textWidth) / 2,
+            y: mediaBox.y + mediaBox.height / 2 - size / 2,
+            size,
+            font,
+            color: rgb(0.55, 0.58, 0.65),
+            opacity: 0.18,
+            rotate: degrees(45),
+          });
+        } catch {
+          // العلامة المائية زخرفة اختيارية؛ لا نوقف التصدير بسببها
+        }
+      }
+
+      if (addPageNumbers) {
+        try {
+          const label = `${idx + 1}`;
+          const numFont = await outputPdf.embedFont(StandardFonts.Helvetica);
+          const numWidth = numFont.widthOfTextAtSize(label, 10);
+          copiedPage.drawText(label, {
+            x: mediaBox.x + (mediaBox.width - numWidth) / 2,
+            y: mediaBox.y + 18,
+            size: 10,
+            font: numFont,
+            color: rgb(0.35, 0.38, 0.45),
+          });
+        } catch {
+          // تجاهل خطأ الترقيم دون إيقاف التصدير
+        }
+      }
+    }
+
     outputPdf.addPage(copiedPage);
     exportedPagesCount += 1;
   }
@@ -454,6 +515,7 @@ export async function exportSplitPdfs(
       textExportMode: options.textExportMode,
       fontBundle: options.fontBundle,
       preRenderedTextPngs: options.preRenderedTextPngs,
+      decorations: options.decorations,
     });
     outputs.push(bytes);
   }

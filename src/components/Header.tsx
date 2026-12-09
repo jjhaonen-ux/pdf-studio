@@ -37,6 +37,8 @@ export function Header() {
     undo,
     redo,
     resetProject,
+    exportDecorations,
+    setExportDecorations,
   } = usePdfStore();
 
   const activeCount = pages.filter((p) => !p.deleted).length;
@@ -223,6 +225,32 @@ export function Header() {
                         <Files className="h-4 w-4 shrink-0" />
                         <span>تقسيم: كل صفحة ملفاً منفصلاً (ZIP)</span>
                       </button>
+                      <div className="mt-1 border-t border-slate-100 px-3 pb-1.5 pt-2">
+                        <p className="mb-1.5 text-[11px] font-bold text-slate-500">
+                          خيارات الإخراج
+                        </p>
+                        <label className="flex cursor-pointer items-center gap-2 py-1 text-xs text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={exportDecorations.addPageNumbers}
+                            onChange={(e) =>
+                              setExportDecorations({ addPageNumbers: e.target.checked })
+                            }
+                            className="h-3.5 w-3.5 rounded border-slate-300 accent-blue-600"
+                          />
+                          <span>ترقيم الصفحات أسفل المنتصف</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={exportDecorations.watermarkText}
+                          onChange={(e) =>
+                            setExportDecorations({ watermarkText: e.target.value })
+                          }
+                          placeholder="نص العلامة المائية (اختياري)"
+                          aria-label="نص العلامة المائية"
+                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        />
+                      </div>
                     </div>
                   </>
                 )}

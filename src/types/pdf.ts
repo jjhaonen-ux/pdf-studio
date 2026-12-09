@@ -11,6 +11,14 @@ export type TextAlign = 'right' | 'center' | 'left';
  */
 export type TextExportMode = 'vector' | 'raster';
 
+/** زخارف اختيارية تُضاف عند التصدير لكل صفحة */
+export interface ExportDecorations {
+  /** ترقيم الصفحات أسفل المنتصف (1، 2، 3...) */
+  addPageNumbers: boolean;
+  /** نص علامة مائية قطرية شبه شفافة في منتصف الصفحة؛ فارغ = بلا علامة */
+  watermarkText: string;
+}
+
 export interface ExportProgressEvent {
   percent: number;
   stage: string;
