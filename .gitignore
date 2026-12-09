@@ -10,3 +10,7 @@ playwright-report
 
 # عامل PDF.js يُولّد عبر postinstall
 public/pdf.worker.min.mjs
+
+# منع تسرّب ملفات مضغوطة أو تصديرات محادثات داخل المشروع بالخطأ
+*.zip
+chat-export-*
